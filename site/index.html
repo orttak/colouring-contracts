@@ -43,16 +43,16 @@
     <section class="hero" id="start" data-label="Start">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="draft-badge"><span class="pulse" aria-hidden="true"></span> Draft proposal · open for discussion</p>
+          <a class="draft-badge" href="participate/"><span class="pulse" aria-hidden="true"></span><span>Draft proposal · <u>open for discussion</u> →</span></a>
           <h1>Shared meaning for the world’s <em>building data</em>.</h1>
           <p class="lede">A proposed open contract that lets building data from different cities and countries be <strong>understood, compared and reused</strong> — while every place keeps its own sources, tools and local detail.</p>
           <dl class="meta">
             <div><dt>Occasion</dt><dd>Community meeting · Tuesday 20 October 2026</dd></div>
-            <div><dt>Status</dt><dd>Contract 0.1.0 · draft, not implemented</dd></div>
+            <div><dt>Status</dt><dd>Attribute list 0.1 · draft, under review</dd></div>
           </dl>
           <div class="hero-actions">
             <a class="btn btn-ink" href="#problem">Start the story <span aria-hidden="true">↓</span></a>
-            <a class="btn btn-ghost" href="#feedback">Jump to the questions</a>
+            <a class="btn btn-ghost" href="participate/">Review the attributes</a>
           </div>
           <p class="kbd-hint">Presenting? Use <kbd>→</kbd> and <kbd>←</kbd> to step through sections.</p>
         </div>
@@ -123,7 +123,7 @@
               </div>
             </div>
           </div>
-          <p class="fineprint"><span class="tag-illustration">Illustration</span> Sources, field names and values are hypothetical. Contract attribute names and rules are from the draft contract 0.1.0.</p>
+          <p class="fineprint"><span class="tag-illustration">Illustration</span> Sources, field names and values are hypothetical. Attribute names and definitions are from the draft attribute list 0.1.</p>
         </div>
       </div>
     </section>
@@ -140,21 +140,21 @@
         <div class="idea-grid">
           <figure class="orbit-figure">
             <svg id="orbit" viewBox="0 0 520 520" role="img" aria-labelledby="orbit-title">
-              <title id="orbit-title">A shared core surrounded by local, prefixed attributes from different places and sources</title>
+              <title id="orbit-title">A shared core of Tier 1 attributes surrounded by examples of local Tier 2 attributes</title>
             </svg>
-            <figcaption class="fineprint"><span class="tag-illustration">Illustration</span> Prefixes such as <code>de_</code>, <code>gb_</code>, <code>osm_</code> and <code>overture_</code> are examples from the draft; the local attributes shown are hypothetical.</figcaption>
+            <figcaption class="fineprint"><span class="tag-illustration">Illustration</span> Select a circle. The Tier 2 examples are from the draft attribute list.</figcaption>
           </figure>
 
           <div class="pillars">
             <article class="pillar">
               <p class="pillar-k">Shared</p>
               <h3>A common semantic core</h3>
-              <p>One definition per attribute: same unit, same measurement reference, same code list — in every delivery. This is <strong>Tier 1</strong>.</p>
+              <p>Attributes that can mean the same thing in every country: one definition, one unit, one value list. Not every place has to fill every one. This is <strong>Tier 1</strong>.</p>
             </article>
             <article class="pillar">
               <p class="pillar-k">Local</p>
               <h3>Your sources, your tools, your extras</h3>
-              <p>Country- or source-specific attributes travel alongside, with a prefix and a self-description. They never reuse or overwrite a shared name. This is <strong>Tier 2</strong>.</p>
+              <p>Attributes that depend on national, regional or local rules travel alongside, clearly labelled. This is <strong>Tier 2</strong>.</p>
             </article>
             <article class="pillar">
               <p class="pillar-k">Reusable</p>
@@ -163,7 +163,7 @@
             </article>
             <div class="promote">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <p><strong>Local ideas can become shared.</strong> A Tier 2 attribute can be proposed for the core once the same tested definition exists in at least two independent sources, with a code list, unit, examples and a reviewed version change.</p>
+              <p><strong>The tier is about meaning, not about data.</strong> An attribute belongs in Tier 1 when its meaning can be harmonised internationally, even if many places cannot fill it yet.</p>
             </div>
           </div>
         </div>
@@ -175,27 +175,21 @@
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow"><span>03</span> What the contract defines</p>
-          <h2>Eight categories.<br>One dictionary of meaning.</h2>
-          <p class="section-intro">The draft contract describes what a building record can say, how each value is measured, and how a map should behave when something is unknown. Explore the categories:</p>
+          <h2>Eleven categories.<br>One list to agree on.</h2>
+          <p class="section-intro">The draft list names each attribute, defines it and says whether it is shared (Tier 1) or local (Tier 2). Explore a category, then tell us what you think.</p>
         </header>
 
-        <ul class="stats" aria-label="Draft contract at a glance">
-          <li><b>64</b><span>attributes in the draft dictionary</span></li>
-          <li><b>3</b><span>required: id, outline, record kind</span></li>
-          <li><b>9</b><span>core: worldwide meaning, drive map themes</span></li>
-          <li><b>52</b><span>optional: extended detail and draft energy</span></li>
+        <ul class="stats" aria-label="Draft attribute list at a glance">
+          <li><b data-count="all">103</b><span>attributes in the draft list</span></li>
+          <li><b data-count="1">49</b><span>Tier 1: internationally harmonised meaning</span></li>
+          <li><b data-count="2">28</b><span>Tier 2: national, regional or local</span></li>
+          <li><b data-count="TBD">26</b><span>tier not yet decided</span></li>
         </ul>
 
         <div class="explorer">
           <div class="cat-tabs" role="tablist" aria-label="Contract categories" id="cat-tabs"></div>
           <div class="cat-panel" role="tabpanel" id="cat-panel" aria-live="polite"></div>
         </div>
-        <p class="levels-key" aria-label="Levels">
-          <span class="lvl lvl-R">R</span> Required in every delivery
-          <span class="lvl lvl-C">C</span> Core — worldwide meaning
-          <span class="lvl lvl-X">X</span> Extended — optional detail
-          <span class="lvl lvl-E">E</span> Energy — optional, draft
-        </p>
 
         <h3 class="subhead">Five ground rules that make data comparable</h3>
         <div class="rules">
@@ -228,28 +222,28 @@
 
         <h3 class="subhead">Standing on existing standards</h3>
         <div class="anchors">
-          <article class="anchor anchor-primary">
-            <p class="anchor-role">Primary anchor</p>
-            <h4>INSPIRE Buildings</h4>
-            <p>The European data specification for buildings: use values, construction condition, height references, building nature.</p>
+          <article class="anchor">
+            <p class="anchor-role">Use, age, lifecycle</p>
+            <h4>INSPIRE</h4>
+            <p>The European data specification for buildings, with its lists for building use and land use.</p>
           </article>
           <article class="anchor">
-            <p class="anchor-role">Secondary anchor</p>
+            <p class="anchor-role">Height, storeys, roof</p>
             <h4>CityGML 3.0</h4>
-            <p>The OGC model for 3D cities: buildings and building parts, storeys, construction and demolition dates.</p>
+            <p>The OGC model for 3D cities.</p>
           </article>
           <article class="anchor">
-            <p class="anchor-role">Energy anchor</p>
-            <h4>CityGML Energy ADE</h4>
-            <p>An extension for energy modelling; the exact version is pinned in every crosswalk because it is still evolving.</p>
+            <p class="anchor-role">Areas and volumes</p>
+            <h4>ISO 9836</h4>
+            <p>Defines area and volume indicators for buildings.</p>
           </article>
           <article class="anchor">
-            <p class="anchor-role">Guidance for use classes</p>
-            <h4>Eurostat CC</h4>
-            <p>The Classification of Types of Constructions helps decide which use class a building belongs to.</p>
+            <p class="anchor-role">Materials, structure</p>
+            <h4>GEM taxonomy</h4>
+            <p>A global taxonomy for describing buildings, their materials and structural systems.</p>
           </article>
         </div>
-        <p class="note-box"><strong>Aligned with, not part of.</strong> Contract attribute names are Colouring names, not official INSPIRE or CityGML property names. The contract is a proposed application profile; it is not an official standard and has no endorsement from INSPIRE, OGC, Eurostat or the Colouring Cities Research Programme.</p>
+        <p class="note-box"><strong>Candidates, not yet verified.</strong> The list also refers to UN, UNECE, ISO 52000, UNESCO and other sources. Exact editions and mappings still have to be checked. Attribute names are draft proposals, not official names from these standards, and none of these organisations has endorsed the list.</p>
       </div>
     </section>
 
@@ -270,7 +264,7 @@
               <span class="status s-doc">Documented draft</span>
             </p>
             <ul class="rb-items">
-              <li data-steps="1"><b>What each field means</b><span>e.g. height = ground to roof edge</span></li>
+              <li data-steps="1"><b>What each field means</b><span>e.g. construction year = completion year</span></li>
               <li data-steps="1 2"><b>Which values are allowed</b><span>code lists, units, “empty means unknown”</span></li>
               <li data-steps="2 3"><b>What a package says about itself</b><span>source, method, date, coverage</span></li>
               <li data-steps="2"><b>What the checks test</b><span>valid codes, no fake zeros, nothing undeclared</span></li>
@@ -339,7 +333,7 @@
               <p class="ai-role"><span class="dot dot-gate"></span><span>3 · The check confirms</span></p>
               <ul class="ai-checks">
                 <li><span aria-hidden="true">✓</span> <code>construction_year</code> is declared “not provided”, not faked</li>
-                <li><span aria-hidden="true">✓</span> the local column has its own prefix and a label</li>
+                <li><span aria-hidden="true">✓</span> the local column is labelled as local</li>
                 <li><span aria-hidden="true">✓</span> no placeholder values such as 0 or 9999</li>
                 <li class="ai-result">0 errors · ready to package</li>
               </ul>
@@ -455,7 +449,7 @@
             <aside class="mock-side">
               <div class="bcard" id="bcard" aria-live="polite"></div>
               <div class="cats-state">
-                <p class="col-label">All eight categories stay visible</p>
+                <p class="col-label">All eleven categories stay visible</p>
                 <ul id="cats-state"></ul>
               </div>
             </aside>
@@ -560,7 +554,8 @@
           <div class="ledger-col">
             <p class="ledger-h"><span class="status s-doc">Documented draft</span></p>
             <ul>
-              <li><b>Building contract 0.1.0</b> — attribute dictionary, code lists, measurement rules, map behaviour</li>
+              <li><b>Attribute list 0.1</b> — names, definitions, tiers and first value lists, now under review</li>
+              <li><b>Building contract 0.1.0</b> — an earlier technical draft: measurement rules and map behaviour. Its attributes still have to be aligned with the list</li>
               <li><b>Decision log</b> — what was decided for Tier 1, why, and on which evidence</li>
               <li><b>Packaging decisions</b> — a Colouring profile on top of Portolan, with pinned versions</li>
               <li><b>Colouring check</b> — its rules are specified</li>
@@ -595,12 +590,12 @@
           <li>
             <p class="q-topic">Definitions</p>
             <h3>Do our definitions match your reality?</h3>
-            <p>Height runs from the lowest ground point to the highest roof edge; “year built” is the completion year. Can your data say that — and what would you have to withhold?</p>
+            <p>Height goes to the highest defined structural point; “construction year” is the completion year. Can your data say that, and what would you have to withhold?</p>
           </li>
           <li>
             <p class="q-topic">Building use</p>
-            <h3>Do eleven use classes fit your buildings?</h3>
-            <p>Residential, commercial, hospitality, public services, education, health and more — each under an INSPIRE parent. What doesn’t fit, or is drawn in the wrong place?</p>
+            <h3>Do the draft building uses fit your buildings?</h3>
+            <p>Residential, retail, office, education, health, accommodation and more, and a building can have several. What doesn’t fit, or is missing?</p>
           </li>
           <li>
             <p class="q-topic">Local needs</p>
@@ -609,8 +604,8 @@
           </li>
           <li>
             <p class="q-topic">Open code lists</p>
-            <h3>How should we describe materials and roofs?</h3>
-            <p>Roof shape, facade and structural material still have no agreed code lists. Which existing classifications should we learn from?</p>
+            <h3>Which terms should the value lists use?</h3>
+            <p>Roof shape, heating system, heating energy carrier and many others still have no value list. Which existing classifications should we learn from?</p>
           </li>
           <li>
             <p class="q-topic">Governance</p>
@@ -625,9 +620,10 @@
         </ol>
 
         <div class="feedback-actions">
-          <button type="button" class="btn btn-ink" id="copy-questions">Copy the questions</button>
+          <a class="btn btn-ink" href="participate/">Review the attributes <span aria-hidden="true">→</span></a>
+          <button type="button" class="btn btn-ghost" id="copy-questions">Copy the questions</button>
           <span class="copy-status" id="copy-status" role="status"></span>
-          <p class="feedback-note">Share your thoughts in the discussion today. A public channel for written feedback will be announced when this proposal is published.</p>
+          <p class="feedback-note">On the review page you can agree, ask for a revision, comment or propose what is missing.</p>
         </div>
 
         <div class="takeaway">
@@ -641,7 +637,7 @@
     <div class="wrap footer-grid">
       <div>
         <p class="footer-title">Colouring Building Contract</p>
-        <p>Draft proposal · contract version 0.1.0 (draft) · October 2026. Not published as a standard, not implemented, not validated.</p>
+        <p>Draft proposal · attribute list 0.1 (draft) · December 2026. Not published as a standard, not implemented, not validated.</p>
       </div>
       <div>
         <p class="footer-title">Independence and names</p>
@@ -653,7 +649,7 @@
           <li><a href="https://inspire-mif.github.io/technical-guidelines/data/bu/dataspecification_bu.html" rel="noopener">INSPIRE Buildings guidelines</a></li>
           <li><a href="https://inspire.ec.europa.eu/codelist/" rel="noopener">INSPIRE code list registry</a></li>
           <li><a href="https://docs.ogc.org/is/20-010/20-010.html" rel="noopener">CityGML 3.0 conceptual model</a></li>
-          <li><a href="https://github.com/tudelft3d/Energy_ADE" rel="noopener">CityGML Energy ADE</a></li>
+          <li><a href="https://taxonomy.openquake.org/" rel="noopener">GEM building taxonomy</a></li>
           <li><a href="https://www.portolan-sdi.org/" rel="noopener">Portolan</a></li>
           <li><a href="https://github.com/opengeos/GeoLibre" rel="noopener">GeoLibre</a></li>
           <li><a href="https://colouringcities.org/" rel="noopener">Colouring Cities Research Programme</a></li>

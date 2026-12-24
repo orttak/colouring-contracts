@@ -75,14 +75,14 @@
   /* ------------------------------------------------------------------ palettes */
   var USE = {
     residential: { label: "Residential", c: "#e8a33d" },
-    commercial: { label: "Commercial", c: "#d4622f" },
-    hospitality: { label: "Hospitality", c: "#e98aa6" },
-    industrial: { label: "Industrial", c: "#7a5aa6" },
-    public_services: { label: "Public services", c: "#3b6fb6" },
+    commercial: { label: "Retail", c: "#d4622f" },
+    hospitality: { label: "Accommodation", c: "#e98aa6" },
+    industrial: { label: "Manufacturing", c: "#7a5aa6" },
+    public_services: { label: "Public administration", c: "#3b6fb6" },
     education: { label: "Education", c: "#45a3a8" },
     health: { label: "Health", c: "#c2457a" },
-    leisure: { label: "Leisure", c: "#6fae5a" },
-    agriculture_forestry: { label: "Agriculture & forestry", c: "#a39235" },
+    leisure: { label: "Arts", c: "#6fae5a" },
+    agriculture_forestry: { label: "Agriculture", c: "#a39235" },
     ancillary: { label: "Ancillary", c: "#b5aa97" },
     other: { label: "Other", c: "#8a857c" }
   };
@@ -108,10 +108,9 @@
     { max: 99, label: "8 and more", c: "#1f604b" }
   ];
   var CONDITION = {
-    functional: { label: "Functional", c: "#5c9a78" },
-    underConstruction: { label: "Under construction", c: "#e0b32f" },
-    declined: { label: "Declined", c: "#b07a4a" },
-    ruin: { label: "Ruin", c: "#7e4636" }
+    existing: { label: "Existing", c: "#5c9a78" },
+    under_construction: { label: "Under construction", c: "#e0b32f" },
+    under_demolition: { label: "Under demolition", c: "#b07a4a" }
   };
   function binColour(bins, v) {
     for (var i = 0; i < bins.length; i++) if (v < bins[i].max || i === bins.length - 1) return bins[i].c;
@@ -160,6 +159,7 @@
 
   function goTo(i) {
     i = Math.max(0, Math.min(sections.length - 1, i));
+    if (window.showSection) window.showSection(sections[i]);
     sections[i].scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }
   document.addEventListener("keydown", function (e) {
@@ -178,6 +178,14 @@
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     revealTargets.forEach(function (n) { io.observe(n); });
+    window.showSection = function (section) {
+      $$(".reveal", section).forEach(function (n) { n.classList.add("in", "at-once"); io.unobserve(n); });
+    };
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest('a[href^="#"]'), target = a && a.hash.length > 1 && $(a.hash);
+      if (target) window.showSection(target.closest("section") || target);
+    });
+    if (location.hash.length > 1) { var start = document.getElementById(location.hash.slice(1)); if (start) window.showSection(start.closest("section") || start); }
   }
 
   /* ================================================================== hero skyline */
@@ -393,11 +401,10 @@
           ["C", "Community map", "levels = 6", "a storey count, not a height"]
         ],
         contract: [
-          ["height_m", "18.9", "Always lowest ground point → highest roof edge. Drives the height map and 3D view."],
-          ["height_highest_point_m", "21.3", "Kept as a card detail. Never replaces height_m."],
-          ["storeys_above_ground", "6", "A storey count never becomes a height."]
+          ["total_building_height", "18.9 or 21.3?", "Height to highest defined structural point. Where to measure from, and what to leave out, is still open."],
+          ["number_of_storeys_above_ground", "6", "Count of above-ground storeys. A separate attribute, not a height."]
         ],
-        foot: "Three numbers, three meanings — now each one has its own place."
+        foot: "Does a chimney count? This is exactly the kind of question the review should settle."
       },
       year: {
         sources: [
@@ -406,9 +413,9 @@
           ["C", "Community map", "start_date = 1960s", "a decade, not a year"]
         ],
         contract: [
-          ["construction_year", "1961", "The completion year."],
-          ["construction_start_year", "1958", "A separate attribute. The two are never copied into each other."],
-          ["construction_year_earliest / _latest", "1960 / 1969", "When only a range is known, it stays a range — never a fake exact year."]
+          ["construction_year", "1961", "Best available estimate of original completion year."],
+          ["construction_year_from / _to", "1960 / 1969", "Lower and upper bound of the possible completion year, when only a range is known."],
+          ["construction_start_year", "deferred", "Actual start of construction. Not in the initial scope."]
         ],
         foot: "“Year built” stops being ambiguous."
       },
@@ -419,11 +426,11 @@
           ["C", "Community map", "amenity = cafe", "a café on the ground floor"]
         ],
         contract: [
-          ["current_use", "residential", "The INSPIRE top-level use, decided by the largest floor-area share."],
-          ["current_use_detail", "residential", "One of eleven Colouring classes under that parent."],
-          ["use_is_mixed", "true", "Another use has 20 % or more of the floor area."]
+          ["current_building_use", "Residential, retail", "Current functional uses of building. More than one is allowed."],
+          ["building_use_share", "78 % / 22 %", "Share of floor area assigned to each use."],
+          ["mixed_use", "true", "Multiple distinct uses assigned."]
         ],
-        foot: "The café is a point of interest. On its own, it never changes what the building is."
+        foot: "One building can have several uses, each with its own share."
       },
       missing: {
         sources: [
@@ -446,7 +453,7 @@
       cards.innerHTML = d.sources.map(function (s) {
         return '<li class="source-card fade-swap"><p class="src-name"><b>Source ' + s[0] + "</b><span>" + esc(s[1]) + '</span><span class="src-badge" style="background:' + SRC[s[0]] + '">' + s[0] + '</span></p><p class="src-val">' + esc(s[2]) + '</p><p class="src-note">' + esc(s[3]) + "</p></li>";
       }).join("");
-      contract.innerHTML = '<p class="cc-head"><span>Contract 0.1.0 · draft</span></p>' + d.contract.map(function (c) {
+      contract.innerHTML = '<p class="cc-head"><span>Attribute list 0.1 · draft</span></p>' + d.contract.map(function (c) {
         return '<div class="cc-row fade-swap"><code>' + esc(c[0]) + '</code> <span class="cc-val">= ' + esc(c[1]) + "</span><p>" + esc(c[2]) + "</p></div>";
       }).join("") + '<p class="cc-foot fade-swap">' + esc(d.foot) + "</p>";
     }
@@ -468,11 +475,11 @@
       void an;
     }
     var SATS = [
-      { k: "de_", a: -90, c: "#d4622f", info: "<b>de_…</b> e.g. a national building-function code, kept exactly as the source defines it." },
-      { k: "gb_", a: -18, c: "#7a5aa6", info: "<b>gb_…</b> e.g. a local heritage listing grade, with its own labels and legend." },
-      { k: "osm_", a: 54, c: "#2f8a73", info: "<b>osm_…</b> e.g. community tags such as roof colour, declared as crowd-mapped detail." },
-      { k: "overture_", a: 126, c: "#2b86bd", info: "<b>overture_…</b> e.g. source-specific identifiers or classes, kept with their provenance." },
-      { k: "your_", a: 198, c: "#c2457a", info: "<b>your prefix</b> Whatever your place needs — described with labels, kind, filter and legend so any compatible map can show it." }
+      { k: ["National", "building use"], a: -90, c: "#d4622f", info: "<b>National building use</b> Follows a national use classification, so the values differ by country." },
+      { k: ["Heritage", "category"], a: -18, c: "#c2457a", info: "<b>Heritage protection category</b> Defined by national law." },
+      { k: ["Energy", "class"], a: 54, c: "#2b86bd", info: "<b>Energy performance class</b> Belongs to a national scheme." },
+      { k: ["Building", "condition"], a: 126, c: "#2f8a73", info: "<b>Building condition</b> Assessed under local rules." },
+      { k: ["Yours", "?"], a: 198, c: "#7a5aa6", own: true, info: "<b>Your proposal</b> Is something from your country missing? <a href=\"participate/\">Propose it</a>." }
     ];
     var info = html("p", { class: "orbit-info", "aria-live": "polite" }, s.parentNode.insertBefore(document.createElement("div"), s.nextSibling));
     info.parentNode.className = "orbit-info-wrap";
@@ -481,26 +488,26 @@
     var core = svg("g", { class: "sat core", tabindex: 0, role: "button", "aria-label": "Shared core, Tier 1" }, s);
     svg("circle", { class: "sat-ring", cx: C, cy: C, r: 112, fill: "#1c1a17", stroke: "#1c1a17", "stroke-width": 1 }, core);
     // category colour arcs around the core
-    var cats = ["#4f6d9a", "#d4622f", "#d9a521", "#7a5aa6", "#2f8a73", "#9b5a36", "#c2457a", "#2b86bd"];
+    var cats = []; for (var ci = 1; ci <= 11; ci++) cats.push("var(--cat-" + ci + ")");
     cats.forEach(function (c, i) {
-      var a0 = (i / 8) * Math.PI * 2 - Math.PI / 2 + 0.03, a1 = ((i + 1) / 8) * Math.PI * 2 - Math.PI / 2 - 0.03, r = 122;
-      svg("path", { d: "M" + (C + r * Math.cos(a0)) + " " + (C + r * Math.sin(a0)) + " A" + r + " " + r + " 0 0 1 " + (C + r * Math.cos(a1)) + " " + (C + r * Math.sin(a1)), stroke: c, "stroke-width": 8, fill: "none", "stroke-linecap": "round" }, core);
+      var a0 = (i / cats.length) * Math.PI * 2 - Math.PI / 2 + 0.04, a1 = ((i + 1) / cats.length) * Math.PI * 2 - Math.PI / 2 - 0.04, r = 122;
+      svg("path", { d: "M" + (C + r * Math.cos(a0)) + " " + (C + r * Math.sin(a0)) + " A" + r + " " + r + " 0 0 1 " + (C + r * Math.cos(a1)) + " " + (C + r * Math.sin(a1)), style: "stroke:" + c, "stroke-width": 8, fill: "none", "stroke-linecap": "round" }, core);
     });
     svg("text", { x: C, y: C - 34, "text-anchor": "middle", "font-size": 12, "letter-spacing": "2", fill: "#b9b2a6", "font-family": "ui-monospace, monospace" }, core, "TIER 1");
     svg("text", { x: C, y: C - 4, "text-anchor": "middle", "font-size": 27, fill: "#f4efe5", "font-family": "Palatino, P052, Georgia, serif" }, core, "Shared core");
-    svg("text", { x: C, y: C + 22, "text-anchor": "middle", "font-size": 11.5, fill: "#ffd98a", "font-family": "ui-monospace, monospace" }, core, "height_m · current_use");
-    svg("text", { x: C, y: C + 39, "text-anchor": "middle", "font-size": 11.5, fill: "#ffd98a", "font-family": "ui-monospace, monospace" }, core, "construction_year · …");
+    svg("text", { x: C, y: C + 22, "text-anchor": "middle", "font-size": 11.5, fill: "#ffd98a", "font-family": "ui-monospace, monospace" }, core, "construction year · mixed use");
+    svg("text", { x: C, y: C + 39, "text-anchor": "middle", "font-size": 11.5, fill: "#ffd98a", "font-family": "ui-monospace, monospace" }, core, "building height · …");
     svg("text", { x: C, y: C + 62, "text-anchor": "middle", "font-size": 10.5, fill: "#b9b2a6" }, core, "same meaning everywhere");
 
-    var nodes = [{ g: core, info: "<b>Tier 1 — the shared core.</b> 64 attributes in eight categories with one meaning in every delivery: 3 required, 9 core, the rest optional." }];
+    var nodes = [{ g: core, info: "<b>Tier 1 — the shared core.</b> Attributes that can have one internationally harmonised meaning. Not every place has to fill every one." }];
     SATS.forEach(function (sat) {
       var a = sat.a * Math.PI / 180;
       var x = C + 190 * Math.cos(a), y = C + 190 * Math.sin(a);
       svg("line", { x1: C + 128 * Math.cos(a), y1: C + 128 * Math.sin(a), x2: C + 140 * Math.cos(a) + (x - C - 140 * Math.cos(a)) * 0.62, y2: C + 140 * Math.sin(a) + (y - C - 140 * Math.sin(a)) * 0.62, stroke: sat.c, "stroke-width": 1.5, "stroke-dasharray": "2 4" }, linesG);
-      var g = svg("g", { class: "sat", tabindex: 0, role: "button", "aria-label": "Local attributes with prefix " + sat.k }, s);
-      svg("circle", { class: "sat-ring", cx: x, cy: y, r: 50, fill: "#fbf8f2", stroke: sat.c, "stroke-width": 2, "stroke-dasharray": sat.k === "your_" ? "5 4" : "none" }, g);
-      svg("text", { x: x, y: y - 2, "text-anchor": "middle", "font-size": sat.k.length > 5 ? 13 : 17, "font-weight": 700, fill: sat.c, "font-family": "ui-monospace, monospace" }, g, sat.k);
-      svg("text", { x: x, y: y + 16, "text-anchor": "middle", "font-size": 10.5, fill: "#6f675b" }, g, sat.k === "your_" ? "+ your extras" : "Tier 2 · local");
+      var g = svg("g", { class: "sat", tabindex: 0, role: "button", "aria-label": "Tier 2 example: " + sat.k.join(" ") }, s);
+      svg("circle", { class: "sat-ring", cx: x, cy: y, r: 50, fill: "#fbf8f2", stroke: sat.c, "stroke-width": 2, "stroke-dasharray": sat.own ? "5 4" : "none" }, g);
+      sat.k.forEach(function (line, li) { svg("text", { x: x, y: y - 9 + li * 16, "text-anchor": "middle", "font-size": 13.5, "font-weight": 700, fill: sat.c }, g, line); });
+      svg("text", { x: x, y: y + 25, "text-anchor": "middle", "font-size": 10.5, fill: "#6f675b" }, g, "Tier 2");
       nodes.push({ g: g, info: sat.info });
     });
 
@@ -517,118 +524,45 @@
     activate(nodes[0]);
   })();
 
-  /* ================================================================== contract explorer */
+  /* ================================================================== contract explorer
+     The list is the same file the participation page uses, so both always agree. */
   (function explorer() {
     var tabsEl = $("#cat-tabs"), panel = $("#cat-panel");
     if (!tabsEl) return;
-    var CATS = [
-      { k: "identity", n: "Identity", count: 7, blurb: "Which building is this, and where is it? The only required attributes live here.",
-        attrs: [
-          ["building_id", "R", "A stable identifier within the producer’s namespace."],
-          ["geometry", "R", "The 2D outline, with a declared reference: ground footprint or roofprint."],
-          ["record_kind", "R", "A whole building or a building part."],
-          ["parent_building_id", "X", "The building that a part belongs to."],
-          ["is_underground", "X", "The building lies entirely below ground, e.g. an underground car park."],
-          ["name", "X", "The building’s public name."]
-        ], more: "Plus the source’s own identifier, with its namespace." },
-      { k: "land_use", n: "Land Use", count: 6, blurb: "What the building is actually used for — as a whole, decided by floor-area share.",
-        attrs: [
-          ["current_use", "C", "Dominant actual use, one of five INSPIRE top-level values."],
-          ["current_use_detail", "C", "Dominant actual use, one of eleven Colouring classes."],
-          ["use_is_mixed", "C", "Another use has 20 % or more of the floor area."],
-          ["intended_use", "X", "The officially intended function. Not the actual use."]
-        ], tree: true, more: "Plus the most specific INSPIRE use code and the residential floor share." },
-      { k: "size", n: "Size", count: 9, blurb: "How big is it? Every measurement has one fixed reference.",
-        attrs: [
-          ["height_m", "C", "Lowest ground point to the highest roof edge."],
-          ["storeys_above_ground", "C", "All storeys above ground, attic storeys included."],
-          ["footprint_area_m2", "C", "Ground footprint area — never computed from a roofprint."],
-          ["height_highest_point_m", "X", "To the highest point, chimneys and antennas included. Card detail only."],
-          ["floor_area_m2", "X", "Floor area under a declared convention. Different conventions are never compared."],
-          ["geometry_lod", "X", "Level of detail of the source 3D model. Not a quality score."]
-        ], more: "Plus storeys below ground, eaves height and gross volume." },
-      { k: "age", n: "Age", count: 7, blurb: "When was it built, and what state is it in today?",
-        attrs: [
-          ["construction_year", "C", "The year construction was completed."],
-          ["construction_start_year", "C", "The year construction began — a separate attribute."],
-          ["construction_condition", "C", "Lifecycle state, from the six INSPIRE values."],
-          ["construction_year_earliest / _latest", "X", "A plausible range when the exact year is unknown."],
-          ["last_major_renovation_year", "X", "The year of the last major renovation."],
-          ["demolition_year", "X", "The year of demolition, for deliveries that keep historic records."]
-        ], chips: ["functional", "declined", "ruin", "demolished", "projected", "underConstruction"], chipsNote: "By default, maps hide demolished and projected records; people can show them." },
-      { k: "typology", n: "Typology", count: 4, blurb: "What kind of structure is it?",
-        attrs: [
-          ["building_nature", "X", "For noticeable or non-building structures, from the INSPIRE list. A card detail, not a use class."],
-          ["roof_shape", "X", "Dominant roof shape.", "code list to be defined"],
-          ["building_attachment_type", "X", "Detached, semi-detached, end- or mid-terrace.", "code list to be defined"],
-          ["roof_slope_deg", "X", "Representative pitch of the main roof surface."]
-        ], chips: ["canopy", "tower", "silo", "storageTank", "windTurbine", "greenhouse", "church", "castle", "…"], chipsNote: "Examples of INSPIRE building-nature values." },
-      { k: "construction", n: "Construction", count: 4, blurb: "What is it made of? One dominant value for the whole building.",
-        attrs: [
-          ["structural_material", "X", "Dominant load-bearing material. Not the facade.", "code list to be defined"],
-          ["facade_material", "X", "Dominant visible material of the external walls.", "code list to be defined"],
-          ["roof_covering_material", "X", "Dominant roof covering material.", "code list to be defined"],
-          ["structural_system", "X", "Predominant load-bearing system.", "code list to be defined"]
-        ], more: "Until a code list is agreed, such data can only travel as local Tier 2 attributes. A material derived from a building type is marked as inferred, not observed." },
-      { k: "planning", n: "Planning", count: 11, draft: true, blurb: "Legal status, not measurements — with dates, legal force and how they were attached.",
-        attrs: [
-          ["heritage_designated", "X", "On a formal protected-building register. “No” only with complete register coverage."],
-          ["in_heritage_area", "X", "Inside a heritage or conservation area. Not individual protection."],
-          ["demolition_proposed", "X", "A documented, active demolition proposal. Not a permit."],
-          ["planned_use_hilucs", "X", "Planned land use. Never the same as the building’s actual use."],
-          ["planning_max_height_m", "X", "The legal maximum height, with its vertical reference."],
-          ["planning_max_far", "X", "Legal maximum floor-area ratio — distinct from site coverage."]
-        ], more: "Draft attributes, still to be reviewed one by one." },
-      { k: "energy", n: "Energy", count: 16, draft: true, blurb: "Every energy value declares its basis, period, method, reference area and carriers.",
-        attrs: [
-          ["energy_certificate_class", "E", "A rating under a named scheme. Classes from different schemes are not comparable."],
-          ["space_heating_useful_demand_kwh_a", "E", "Annual useful space-heating demand."],
-          ["final_energy_demand_kwh_a", "E", "Annual modelled final energy demand."],
-          ["final_energy_consumption_kwh_a", "E", "Annual metered consumption. Never substituted for demand."],
-          ["main_heating_carrier", "E", "Predominant heating energy carrier — not the same as the system."],
-          ["solar_pv_present", "E", "A PV installation is known to exist."]
-        ], more: "Draft attributes, anchored on the CityGML Energy ADE." }
-    ];
+    function slug(c) { return c.toLowerCase().replace(/[^a-z]+/g, "-"); }
 
-    var TREE = [
-      ["residential", ["residential"]],
-      ["agriculture", ["agriculture_forestry"]],
-      ["industrial", ["industrial"]],
-      ["commerceAndServices", ["commercial", "hospitality", "leisure", "public_services", "education", "health"]],
-      ["ancillary", ["ancillary"]]
-    ];
-
-    CATS.forEach(function (c, i) {
-      var b = html("button", { role: "tab", class: "cat-tab", id: "cat-" + c.k, "aria-controls": "cat-panel", "aria-selected": i === 0 ? "true" : "false", style: "--cat: var(--c-" + c.k + ")" }, tabsEl);
-      b.tabIndex = i === 0 ? 0 : -1;
-      b.dataset.k = c.k;
-      b.innerHTML = '<span class="sw" style="background: var(--c-' + c.k + ')"></span>' + esc(c.n) + '<span class="cnt">' + c.count + "</span>";
+    fetch("participate/attributes.json").then(function (r) { return r.json(); }).then(function (d) {
+      var all = d.attributes, cats = [];
+      all.forEach(function (a) { if (cats.indexOf(a.category) < 0) cats.push(a.category); });
+      $$("[data-count]").forEach(function (n) {
+        var t = n.dataset.count;
+        n.textContent = t === "all" ? all.length : all.filter(function (a) { return a.tier === t; }).length;
+      });
+      cats.forEach(function (c, i) {
+        var b = html("button", { role: "tab", class: "cat-tab", id: "cat-" + slug(c), "aria-controls": "cat-panel", "aria-selected": i === 0 ? "true" : "false", style: "--cat: var(--cat-" + (i + 1) + ")" }, tabsEl);
+        b.tabIndex = i === 0 ? 0 : -1;
+        b.dataset.k = c;
+        b.innerHTML = '<span class="sw" style="background: var(--cat)"></span>' + esc(c) + '<span class="cnt">' + all.filter(function (a) { return a.category === c; }).length + "</span>";
+      });
+      function render(c) {
+        var list = all.filter(function (a) { return a.category === c; });
+        var now = list.filter(function (a) { return a.decision_status !== "Deferred"; });
+        var later = list.filter(function (a) { return a.decision_status === "Deferred"; });
+        panel.innerHTML = '<div class="cat-panel-head fade-swap"><h3>' + esc(c) + '</h3><a class="btn btn-ink cat-review" href="participate/#' + slug(c) + '">Review these attributes <span aria-hidden="true">→</span></a></div>' +
+          '<ul class="attr-list">' + now.map(function (a) {
+            return '<li class="attr fade-swap"><div class="attr-top"><b>' + esc(a.name) + '</b><span class="tier' + (a.tier === "1" ? " tier-1" : "") + '">' + (a.tier === "TBD" ? "Tier TBD" : "Tier " + esc(a.tier)) + "</span></div><p>" + esc(a.definition) + "</p></li>";
+          }).join("") + "</ul>" +
+          (later.length ? '<p class="attr-more"><b>Deferred, not in initial scope:</b> ' + later.map(function (a) { return esc(a.name); }).join(", ") + ".</p>" : "");
+        panel.setAttribute("aria-labelledby", "cat-" + slug(c));
+      }
+      wireTabs(tabsEl, function (tab) { render(tab.dataset.k); });
+      render(cats[0]);
+      // the list arrives after the first jump and changes the page height, so land again
+      var start = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      if (start) start.scrollIntoView({ behavior: "instant" });
+    }).catch(function () {
+      panel.innerHTML = '<p>The attribute list could not be loaded here. <a href="participate/">Open the review page</a>.</p>';
     });
-
-    function render(k) {
-      var c = CATS.filter(function (x) { return x.k === k; })[0];
-      var out = '<div class="cat-panel-head fade-swap"><h3>' + esc(c.n) + "</h3>" + (c.draft ? '<span class="draft-flag">Draft · not yet reviewed</span>' : "") + '<span class="col-label" style="margin:0">' + c.count + " attributes</span></div>";
-      out += '<p class="cat-blurb fade-swap">' + esc(c.blurb) + "</p>";
-      out += '<ul class="attr-list">' + c.attrs.map(function (a) {
-        return '<li class="attr fade-swap"><div class="attr-top"><span class="lvl lvl-' + a[1] + '" title="Level">' + a[1] + "</span><code>" + esc(a[0]) + "</code>" + (a[3] ? '<span class="tbd">' + esc(a[3]) + "</span>" : "") + "</div><p>" + esc(a[2]) + "</p></li>";
-      }).join("") + "</ul>";
-      if (c.tree) {
-        out += '<div class="tree fade-swap"><p class="tree-title">Two levels of use: INSPIRE parent → Colouring class</p><div class="tree-grid">' + TREE.map(function (t) {
-          return '<div class="tree-col"><span class="tree-parent">' + t[0] + "</span>" + t[1].map(function (ch) {
-            return '<span class="tree-child" style="--uc:' + USE[ch].c + '">' + ch + "</span>";
-          }).join("") + "</div>";
-        }).join("") + '</div><p class="tree-note">Plus <code>other</code> for a known use outside the list. There is no “mixed” and no “unknown” class: mixed use has its own flag, unknown is null.</p></div>';
-      }
-      if (c.chips) {
-        out += '<div class="chips-inline fade-swap">' + c.chips.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>";
-        if (c.chipsNote) out += '<p class="attr-more">' + esc(c.chipsNote) + "</p>";
-      }
-      if (c.more) out += '<p class="attr-more">' + esc(c.more) + "</p>";
-      panel.innerHTML = out;
-      panel.setAttribute("aria-labelledby", "cat-" + k);
-    }
-    wireTabs(tabsEl, function (tab) { render(tab.dataset.k); });
-    render("identity");
   })();
 
   /* ================================================================== workflow */
@@ -677,7 +611,7 @@
           "<b>catalog.json</b> follows STAC, a common standard, so catalogue search tools can find the package.",
           "Same column names and codes everywhere: change <code>place-a</code> to <code>place-b</code> and the query still works."
         ],
-        ex: '<p class="rp-ex-k">For example · a query</p><pre class="code"><code><span class="c">-- buildings before 1950, by use</span>\nSELECT current_use, count(*)\nFROM \'place-a/buildings/buildings.parquet\'\nWHERE construction_year &lt; 1950\nGROUP BY current_use;</code></pre>'
+        ex: '<p class="rp-ex-k">For example · a query</p><pre class="code"><code><span class="c">-- buildings before 1950, by material</span>\nSELECT main_structural_material, count(*)\nFROM \'place-a/buildings/buildings.parquet\'\nWHERE construction_year &lt; 1950\nGROUP BY main_structural_material;</code></pre>'
       },
       agents: {
         t: "Ask it questions",
@@ -721,17 +655,16 @@
       a: {
         seed: 11, prefix: "A",
         provided: { use: 0.99, height: 1, year: 0.86, storeys: 0.95, condition: 1 },
-        cats: [["identity", "available"], ["land_use", "available"], ["size", "available"], ["age", "available"], ["typology", "not_provided"], ["construction", "not_provided"], ["planning", "not_provided"], ["energy", "restricted"]],
-        catNotes: { energy: "withheld · licence" }
+        cats: [["Age", "available"], ["Spatial Context", "not_provided"], ["Land Use & Ownership", "available"], ["Building Type", "available"], ["Size & Geometry", "available"], ["Construction & Materials", "not_provided"], ["Building Condition & Lifecycle", "available"], ["Energy Performance & Sustainability", "restricted"], ["Heritage & Cultural Significance", "not_provided"], ["Environment, Resilience & Risk", "not_provided"], ["Accessibility & Building Facilities", "not_provided"]],
+        catNotes: { "Energy Performance & Sustainability": "withheld · licence" }
       },
       b: {
         seed: 29, prefix: "B",
         provided: { use: 0.45, height: null, year: null, storeys: 0.25, condition: null },
-        cats: [["identity", "available"], ["land_use", "available"], ["size", "available"], ["age", "not_provided"], ["typology", "not_provided"], ["construction", "not_provided"], ["planning", "not_provided"], ["energy", "not_provided"]],
-        catNotes: { land_use: function (cov) { return "coverage " + cov("use") + " %"; }, size: function (cov) { return "storeys only · " + cov("storeys") + " %"; } }
+        cats: [["Age", "not_provided"], ["Spatial Context", "not_provided"], ["Land Use & Ownership", "available"], ["Building Type", "not_provided"], ["Size & Geometry", "available"], ["Construction & Materials", "not_provided"], ["Building Condition & Lifecycle", "not_provided"], ["Energy Performance & Sustainability", "not_provided"], ["Heritage & Cultural Significance", "not_provided"], ["Environment, Resilience & Risk", "not_provided"], ["Accessibility & Building Facilities", "not_provided"]],
+        catNotes: { "Land Use & Ownership": function (cov) { return "coverage " + cov("use") + " %"; }, "Size & Geometry": function (cov) { return "storeys only · " + cov("storeys") + " %"; } }
       }
     };
-    var CATNAME = { identity: "Identity", land_use: "Land Use", size: "Size", age: "Age", typology: "Typology", construction: "Construction", planning: "Planning", energy: "Energy" };
     var STATE_LABEL = { available: "available", not_provided: "not provided", restricted: "restricted", not_applicable: "not applicable" };
 
     function generate(place) {
@@ -772,8 +705,8 @@
         var year = Math.round(r() < 0.15 ? 1860 + r() * 40 : 1900 + r() * 123);
         var height = use === "ancillary" ? 3 + r() * 2.5 : use === "commercial" && r() > 0.6 ? 18 + r() * 30 : 6 + r() * 20;
         if (b.big) height = 8 + r() * 14;
-        var cond = pickWeighted(r, { functional: 90, underConstruction: 5, declined: 3, ruin: 1, projected: 1 });
-        if (cond === "underConstruction" || cond === "projected") year = null;
+        var cond = pickWeighted(r, { existing: 91, under_construction: 5, under_demolition: 3, planned: 1 });
+        if (cond === "under_construction" || cond === "planned") year = null;
         b.v = {
           use: use,
           height: Math.round(height * 10) / 10,
@@ -833,7 +766,7 @@
 
       var list = state.data[state.place];
       list.forEach(function (b) {
-        if (b.v.condition === "projected") return; // default filter hides projected records
+        if (b.v.condition === "planned") return; // planned buildings are hidden by default
         var r = svg("rect", { class: "fp", x: b.x.toFixed(1), y: b.y.toFixed(1), width: b.w.toFixed(1), height: b.h.toFixed(1), tabindex: 0, role: "button", "aria-label": "Building " + b.idStr }, mapSvg);
         b.node = r;
         r.addEventListener("click", function () { select(b); });
@@ -894,7 +827,7 @@
       var cov = coverage(state.place, state.theme);
       var t = THEMES.filter(function (x) { return x.k === state.theme; })[0];
       if (cov == null) reasonEl.innerHTML = "<b>not provided</b> · " + esc(t.n) + " has no column in this delivery, so the theme is shown as inactive with its reason.";
-      else if (state.theme === "condition") reasonEl.innerHTML = "<b>available</b> · coverage " + cov + " %. Projected and demolished records are hidden by default.";
+      else if (state.theme === "condition") reasonEl.innerHTML = "<b>available</b> · coverage " + cov + " %. Planned and demolished buildings are hidden by default.";
       else reasonEl.innerHTML = "<b>available</b> · coverage " + cov + " %" + (cov < 100 ? " — unknown buildings keep a neutral, hatched “no data” fill." : ".");
     }
 
@@ -921,11 +854,11 @@
 
     function renderCats() {
       var P = PLACES[state.place];
-      catsEl.innerHTML = P.cats.map(function (c) {
+      catsEl.innerHTML = P.cats.map(function (c, i) {
         var note = P.catNotes[c[0]];
         if (typeof note === "function") note = note(function (k) { return coverage(state.place, k); });
         var cls = c[1] === "available" && note ? "st-partial" : "st-" + c[1];
-        return '<li><span class="sw" style="background: var(--c-' + c[0] + ')"></span>' + CATNAME[c[0]] + '<span class="st ' + cls + '">' + esc(note || STATE_LABEL[c[1]]) + "</span></li>";
+        return '<li><span class="sw" style="background: var(--cat-' + (i + 1) + ')"></span>' + esc(c[0]) + '<span class="st ' + cls + '">' + esc(note || STATE_LABEL[c[1]]) + "</span></li>";
       }).join("");
     }
 

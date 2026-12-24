@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Take part — Colouring Building Contract</title>
+  <meta name="description" content="Review the draft list of building attributes: agree, ask for a revision, comment or propose what is missing.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4efe5">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="participate.css">
+</head>
+<body>
+  <a class="skip" href="#review">Skip to the attribute list</a>
+  <header class="topbar scrolled">
+    <a class="wordmark" href="../" aria-label="Colouring Building Contract, main page">
+      <span class="wordmark-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Colouring Building Contract</span>
+    </a>
+    <a class="back" href="../">About the proposal</a>
+  </header>
+
+  <main class="wrap p-main">
+    <header class="p-head">
+      <div>
+        <h1>What should we record about a building?</h1>
+        <p>To compare buildings between cities, we first need to mean the same thing by each attribute. Choose a category you know and tell us whether the draft works for you.</p>
+        <button class="btn btn-ghost" id="tour-start" type="button">Show me around</button>
+      </div>
+      <div class="tier-guide">
+        <div class="tg tg-1">
+          <h2>Tier 1 <span>shared worldwide</span></h2>
+          <p>Can mean the same in every country.</p>
+          <p class="tg-ex">Construction year · Number of storeys</p>
+        </div>
+        <div class="tg tg-2">
+          <h2>Tier 2 <span>local extension</span></h2>
+          <p>Depends on national or local rules.</p>
+          <p class="tg-ex">Energy performance class · Heritage category</p>
+        </div>
+        <p class="tg-note"><b>The tier is about meaning, not about data.</b> An attribute can be Tier 1 even if your city has no data for it.</p>
+      </div>
+    </header>
+
+    <section class="join" id="join" aria-label="Join">
+      <form id="join-form" novalidate>
+        <label>Community code<input name="code" autocomplete="off" maxlength="80"></label>
+        <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
+        <div class="country">
+          <label for="country">Countries you know</label>
+          <div class="chips" id="country-chips"></div>
+          <input id="country" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="country-list" aria-describedby="join-note">
+          <ul id="country-list" role="listbox" aria-label="Countries" hidden></ul>
+        </div>
+        <label>Organisation (optional)<input name="organisation" autocomplete="organization" maxlength="120"></label>
+        <button class="btn btn-ink" id="join-send" type="submit">Start reviewing</button>
+      </form>
+      <p class="p-small" id="join-note"></p>
+      <div id="session" hidden>
+        <button class="link" id="edit-countries" type="button">Change countries</button>
+        <button class="link" id="logout" type="button" aria-expanded="false" aria-controls="logout-box">Log out</button>
+      </div>
+      <div class="logout-box" id="logout-box" hidden>
+        <p>Your votes and comments stay. <b>You cannot get back to them after logging out:</b> joining again starts a new review.</p>
+        <button class="btn btn-ink" id="logout-yes" type="button">Log out</button>
+        <button class="btn btn-ghost" id="logout-no" type="button">Stay</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+
+    <section class="review" id="review">
+      <nav class="cats" id="cats" aria-label="Categories"></nav>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2 id="cat-name" tabindex="-1"></h2><p class="p-small" id="progress"></p><button class="prompt-btn" id="cat-prompt" type="button"></button></div>
+          <div class="tiers" id="tiers" role="group" aria-label="Filter by tier"></div>
+        </div>
+        <figure class="street">
+          <svg id="street" viewBox="0 24 960 206" role="img" aria-labelledby="street-title"><title id="street-title">An illustrated street, coloured by the selected category</title></svg>
+          <figcaption><span id="street-caption"></span><span id="street-legend" class="legend-row"></span></figcaption>
+        </figure>
+        <div id="rows"></div>
+        <details class="deferred" id="deferred"><summary></summary><ul></ul></details>
+        <section class="propose">
+          <h3>Something missing?</h3>
+          <ul id="proposals" class="comments"></ul>
+          <details id="propose-box"><summary class="btn btn-ghost">Propose an attribute</summary>
+            <form id="propose-form" novalidate>
+              <label>Attribute name<input name="name" maxlength="120"></label>
+              <label>What does it mean?<textarea name="definition" rows="2" maxlength="2000"></textarea></label>
+              <label>In which country or data source does it exist?<input name="source" maxlength="300"></label>
+              <label>What would it be used for? (optional)<input name="purpose" maxlength="1000"></label>
+              <button class="btn btn-ink" type="submit">Send proposal</button>
+              <p class="msg" role="status"></p>
+            </form>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <details class="glossary">
+      <summary>Tiers and how decisions are made</summary>
+      <dl>
+        <dt>Tier 1</dt><dd>Internationally harmonised semantics; not necessarily populated everywhere.</dd>
+        <dt>Tier 2</dt><dd>National, regional or local extension.</dd>
+        <dt>TBD</dt><dd>Tier not yet decided.</dd>
+        <dt>null</dt><dd>Unknown, not zero or false.</dd>
+      </dl>
+      <p><b>Nothing is agreed yet.</b> The community votes and comments first. After the review, each attribute gets one of these decisions:</p>
+      <dl>
+        <dt>Agreed</dt><dd>Conceptual decision, not validated specification.</dd>
+        <dt>Proposed</dt><dd>Candidate awaiting confirmation.</dd>
+        <dt>Open</dt><dd>Unresolved decision.</dd>
+        <dt>Deferred</dt><dd>Not in initial scope.</dd>
+      </dl>
+    </details>
+    <dialog class="prompt-box" id="prompt-box" aria-labelledby="prompt-title">
+      <h2 id="prompt-title">Discuss it with your AI assistant</h2>
+      <p>Background on this topic for ChatGPT, Claude or any other assistant. Copy it, paste it there and continue in your own words.</p>
+      <div class="prompt-scope" id="prompt-scope" role="group" aria-label="What the prompt covers"></div>
+      <textarea id="prompt-text" rows="14" readonly aria-label="Prompt"></textarea>
+      <div class="prompt-actions">
+        <button class="btn btn-ink" id="prompt-copy" type="button">Copy prompt</button>
+        <button class="btn btn-ghost" id="prompt-close" type="button">Close</button>
+        <p class="msg" id="prompt-msg" role="status"></p>
+      </div>
+    </dialog>
+    <dialog class="tour" id="tour" aria-labelledby="tour-title" aria-describedby="tour-text">
+      <div class="tour-ring" aria-hidden="true"></div>
+      <div class="tour-card">
+        <p class="p-small" id="tour-count"></p>
+        <div aria-live="polite"><h2 id="tour-title"></h2><p id="tour-text"></p></div>
+        <div class="tour-actions">
+          <button class="btn btn-ink" id="tour-next" type="button">Next</button>
+          <button class="btn btn-ghost" id="tour-back" type="button">Back</button>
+          <button class="link" id="tour-close" type="button">Close</button>
+        </div>
+      </div>
+    </dialog>
+    <noscript><p>This page needs JavaScript.</p></noscript>
+  </main>
+  <script src="street.js" defer></script>
+  <script src="countries.js" defer></script>
+  <script src="prompts.js" defer></script>
+  <script src="participate.js" defer></script>
+  <script src="tour.js" defer></script>
+</body>
+</html>

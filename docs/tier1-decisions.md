@@ -10,7 +10,7 @@ These decisions replace the following documents, which are kept as history only:
 - `superseded-tier1-skeleton-research.md`
 - `superseded-external-contract-draft-v0.1.0.md`
 
-They also replace the Tier 1 naming rule ("Tier 1 names follow colouring-core", A6) in `geolibre/docs/colouring-tier-kararlari.md`.
+They also replace the Tier 1 naming rule ("Tier 1 names follow colouring-core", A6) in an earlier decision note on tiers (kept outside this repository).
 
 ## Decisions
 
